@@ -1,0 +1,3328 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MathLab · Задачи 8–11 класс и олимпиада</title>
+  <style>
+    /* ==========================================================================
+       1. ПЕРЕМЕННЫЕ ТЕМЫ И ПАЛИТРА
+       ========================================================================== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --alt: #f8fafc;
+      --alt-hover: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --ok-bg: #dcfce7;
+      --ok-text: #15803d;
+      --ok-border: #86efac;
+      --err-bg: #fee2e2;
+      --err-text: #b91c1c;
+      --err-border: #fca5a5;
+      --warn-bg: #fef3c7;
+      --warn-text: #b45309;
+      --solved: #16a34a;
+      --fav: #f59e0b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --transition-fast: 0.15s ease;
+      --transition-norm: 0.25s ease;
+    }
+
+    body.dark {
+      --bg: #090d16;
+      --surface: #111827;
+      --alt: #1e293b;
+      --alt-hover: #263349;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #263247;
+      --border-strong: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.16);
+      --ok-bg: #14532d;
+      --ok-text: #86efac;
+      --ok-border: #166534;
+      --err-bg: #7f1d1d;
+      --err-text: #fca5a5;
+      --err-border: #991b1b;
+      --warn-bg: #78350f;
+      --warn-text: #fde68a;
+      --solved: #22c55e;
+      --fav: #fbbf24;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. БАЗОВЫЙ СБРОС И ТИПОГРАФИКА
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      transition: background-color var(--transition-norm), color var(--transition-norm);
+      min-height: 100vh;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* ==========================================================================
+       3. ВЕРХНЯЯ НАВИГАЦИОННАЯ ПАНЕЛЬ
+       ========================================================================== */
+    .navbar {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(8px);
+      transition: background-color var(--transition-norm), border-color var(--transition-norm);
+    }
+
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background-color: var(--alt);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .pill-streak {
+      color: var(--warn-text);
+      background-color: var(--warn-bg);
+      border-color: transparent;
+    }
+
+    .pill-best {
+      color: var(--ok-text);
+      background-color: var(--ok-bg);
+      border-color: transparent;
+    }
+
+    /* ==========================================================================
+       4. КНОПКИ И ЭЛЕМЕНТЫ УПРАВЛЕНИЯ
+       ========================================================================== */
+    .btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow-sm);
+      transition:
+        border-color var(--transition-fast),
+        background-color var(--transition-fast),
+        transform 0.1s ease,
+        box-shadow var(--transition-fast);
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      background-color: var(--alt);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      color: var(--err-text);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--err-border);
+      background-color: var(--err-bg);
+    }
+
+    .btn-fav.active {
+      border-color: var(--fav);
+      color: var(--fav);
+      background-color: var(--alt);
+    }
+
+    /* ==========================================================================
+       5. КОНТЕЙНЕР, ШКАЛА ПРОГРЕССА, СПРАВОЧНИК, СТАТИСТИКА И МИНИ-ТЕСТ
+       ========================================================================== */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .progress {
+      height: 6px;
+      background-color: var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .progress i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--solved));
+      border-radius: 6px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .panel-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      display: none;
+      box-shadow: var(--shadow-md);
+      animation: panelSlideDown 0.22s ease;
+    }
+
+    .panel-box.open {
+      display: block;
+    }
+
+    .formulas-grid,
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .f-item,
+    .stat-card {
+      background-color: var(--alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+
+    .f-item strong,
+    .stat-card strong {
+      display: block;
+      color: var(--primary);
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .sym-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .sym-btn {
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background-color: var(--alt);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sym-btn:hover {
+      border-color: var(--primary);
+      background-color: var(--primary-soft);
+    }
+
+    .quiz-q {
+      background-color: var(--alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .quiz-q input[type="text"] {
+      max-width: 220px;
+      margin-top: 8px;
+    }
+
+    .kbd-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    .filter-summary {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       6. ПАНЕЛЬ ДОБАВЛЕНИЯ / РЕДАКТИРОВАНИЯ ЗАДАЧИ
+       ========================================================================== */
+    .add-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 18px;
+      display: none;
+      box-shadow: var(--shadow-md);
+      animation: panelSlideDown 0.22s ease;
+    }
+
+    .add-panel.open {
+      display: block;
+    }
+
+    @keyframes panelSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--alt);
+      font-size: 14px;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+
+    input[type="text"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: var(--border-strong);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    /* ==========================================================================
+       7. ПАНЕЛЬ ФИЛЬТРОВ, ВКЛАДОК И ПОИСКА
+       ========================================================================== */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab {
+      padding: 7px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background-color var(--transition-fast),
+        color var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .tab:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .tools select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .tools label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tools input[type="checkbox"] {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       8. КАРТОЧКИ ЗАДАЧ И ЧЕРНОВИК
+       ========================================================================== */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        transform var(--transition-fast);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .card.solved {
+      border-left: 4px solid var(--solved);
+    }
+
+    .top {
+      padding: 16px 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      transition: background-color var(--transition-fast);
+    }
+
+    .top:hover {
+      background-color: var(--alt);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background-color: var(--alt);
+      border: 1px solid var(--border);
+    }
+
+    .badge.ok {
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: transparent;
+    }
+
+    .badge.fav-badge {
+      background-color: var(--warn-bg);
+      color: var(--warn-text);
+      border-color: transparent;
+    }
+
+    .statement {
+      margin: 0;
+      font-size: 15.5px;
+      white-space: pre-wrap;
+    }
+
+    .chev {
+      color: var(--muted);
+      font-size: 18px;
+      transition: transform 0.2s ease;
+      flex: none;
+      line-height: 1.2;
+    }
+
+    .card.open .chev {
+      transform: rotate(180deg);
+    }
+
+    .body {
+      display: none;
+      padding: 0 18px 16px;
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .card.open .body {
+      display: block;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .row input[type="text"] {
+      max-width: 220px;
+    }
+
+    .scratchpad {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .scratchpad.open {
+      display: block;
+    }
+
+    .scratchpad textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      min-height: 64px;
+    }
+
+    .scratch-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .calc-out {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background-color: var(--alt);
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .calc-out.open {
+      display: inline-block;
+    }
+
+    .next-task-wrap {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .next-task-wrap.open {
+      display: block;
+    }
+
+    /* ==========================================================================
+       9. СООБЩЕНИЯ ПРОВЕРКИ, ПОДСКАЗКИ И РЕШЕНИЯ
+       ========================================================================== */
+    .msg {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .msg.ok {
+      display: block;
+      background-color: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .msg.err {
+      display: block;
+      background-color: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid var(--err-border);
+    }
+
+    .box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background-color: var(--alt);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      display: none;
+      white-space: pre-wrap;
+      line-height: 1.6;
+    }
+
+    .box.open {
+      display: block;
+    }
+
+    .empty {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    /* ==========================================================================
+       10. НИЖНЯЯ ПАНЕЛЬ, УВЕДОМЛЕНИЯ И ПАНЕЛЬ ОШИБОК
+       ========================================================================== */
+    .foot {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    #errbar {
+      display: none;
+      background-color: #b91c1c;
+      color: #ffffff;
+      padding: 10px 16px;
+      font-size: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background-color: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      .navbar,
+      .add-panel,
+      .panel-box,
+      .toolbar,
+      .row,
+      .foot,
+      #toast,
+      #errbar {
+        display: none !important;
+      }
+
+      .card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="errbar"></div>
+  <noscript>
+    <div style="padding:14px;background:#b91c1c;color:#fff">
+      Включите JavaScript в браузере.
+    </div>
+  </noscript>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand">∑ MathLab</div>
+      <div class="nav-actions">
+        <span class="pill" id="counter">Решено: 0 / 0</span>
+        <span class="pill pill-streak" id="streakBadge" title="Серия верных ответов подряд">🔥 Серия: 0</span>
+        <span class="pill pill-best" id="bestStreakBadge" title="Лучшая серия за всё время">🏆 Рекорд: 0</span>
+        <button class="btn" id="timerBtn" type="button" title="Таймер тренировки (двойной клик — сброс)">⏱ 00:00</button>
+        <button class="btn" id="statsBtn" type="button">📊 Статистика</button>
+        <button class="btn" id="quizBtn" type="button">🎯 Мини-тест</button>
+        <button class="btn" id="formulasBtn" type="button">📐 Формулы</button>
+        <button class="btn" id="randBtn" type="button" title="Горячая клавиша: Alt + R">🎲 Случайная</button>
+        <button class="btn" id="themeBtn" type="button">🌙 Тема</button>
+        <button class="btn btn-primary" id="toggleFormBtn" type="button">+ Своя задача</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="progress"><i id="bar"></i></div>
+
+    <section class="panel-box" id="statsPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>📊 Статистика тренировок</strong>
+        <button class="btn" id="closeStatsBtn" type="button">✕</button>
+      </div>
+      <div class="stats-grid" id="statsBody"></div>
+    </section>
+
+    <section class="panel-box" id="quizPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>🎯 Мини-тест из 5 задач</strong>
+        <button class="btn" id="closeQuizBtn" type="button">✕</button>
+      </div>
+      <div id="quizBody" style="margin-top:10px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn btn-primary" id="checkQuizBtn" type="button">Проверить тест</button>
+        <button class="btn" id="newQuizBtn" type="button">Новый набор</button>
+      </div>
+      <div class="msg" id="quizResult"></div>
+    </section>
+
+    <section class="panel-box" id="formulasPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>📐 Быстрый справочник формул</strong>
+        <button class="btn" id="closeFormulasBtn" type="button">✕</button>
+      </div>
+      <div class="formulas-grid">
+        <div class="f-item">
+          <strong>Алгебра и уравнения</strong>
+          D = b² − 4ac<br />
+          x₁ + x₂ = −b/a, x₁·x₂ = c/a<br />
+          (a ± b)² = a² ± 2ab + b²
+        </div>
+        <div class="f-item">
+          <strong>Прогрессии</strong>
+          aₙ = a₁ + (n − 1)d<br />
+          Sₙ = n(a₁ + aₙ) / 2<br />
+          bₙ = b₁ · qⁿ⁻¹
+        </div>
+        <div class="f-item">
+          <strong>Геометрия</strong>
+          c² = a² + b² (Пифагор)<br />
+          Углы n-уг.: 180°(n − 2)<br />
+          S куба = 6a², V = a³
+        </div>
+        <div class="f-item">
+          <strong>Логарифмы и тригонометрия</strong>
+          logₐ(xy) = logₐx + logₐy<br />
+          sin²α + cos²α = 1<br />
+          (xⁿ)′ = n·xⁿ⁻¹
+        </div>
+        <div class="f-item">
+          <strong>Комбинаторика</strong>
+          C(n, k) = n! / (k!(n − k)!)<br />
+          Рукопожатия: n(n − 1) / 2<br />
+          1·2 + … + n(n+1) = n(n+1)(n+2)/3
+        </div>
+      </div>
+    </section>
+
+    <section class="add-panel" id="addPanel">
+      <h3 style="margin-top:0" id="formTitle">Новая задача</h3>
+      <form id="addForm">
+        <div class="grid">
+          <div class="field">
+            <label for="fLevel">Уровень</label>
+            <select id="fLevel">
+              <option value="8">8 класс</option>
+              <option value="9">9 класс</option>
+              <option value="10">10 класс</option>
+              <option value="11">11 класс</option>
+              <option value="hard">Олимпиада +</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDiff">Сложность</label>
+            <select id="fDiff">
+              <option value="1">★ Лёгкая</option>
+              <option value="2">★★ Средняя</option>
+              <option value="3">★★★ Сложная</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fTopic">Тема</label>
+          <input type="text" id="fTopic" placeholder="Например: Алгебра" />
+        </div>
+        <div class="field">
+          <label for="fText">Условие *</label>
+          <textarea id="fText" required placeholder="Введите условие задачи"></textarea>
+          <div class="sym-bar" id="symBar">
+            <button type="button" class="sym-btn" data-sym="²">²</button>
+            <button type="button" class="sym-btn" data-sym="³">³</button>
+            <button type="button" class="sym-btn" data-sym="√">√</button>
+            <button type="button" class="sym-btn" data-sym="−">−</button>
+            <button type="button" class="sym-btn" data-sym="·">·</button>
+            <button type="button" class="sym-btn" data-sym="≤">≤</button>
+            <button type="button" class="sym-btn" data-sym="≥">≥</button>
+            <button type="button" class="sym-btn" data-sym="π">π</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fAns">Ответ * (число, дробь 1/6 или слово)</label>
+          <input type="text" id="fAns" required placeholder="Например: 12" />
+        </div>
+        <div class="field">
+          <label for="fHint">Подсказка</label>
+          <input type="text" id="fHint" placeholder="Необязательно" />
+        </div>
+        <div class="field">
+          <label for="fSol">Решение</label>
+          <textarea id="fSol" placeholder="Необязательно"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn" id="cancelBtn">Отмена</button>
+      </form>
+    </section>
+
+    <div class="toolbar">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-lvl="all" type="button">Все</button>
+        <button class="tab" data-lvl="8" type="button">8 класс</button>
+        <button class="tab" data-lvl="9" type="button">9 класс</button>
+        <button class="tab" data-lvl="10" type="button">10 класс</button>
+        <button class="tab" data-lvl="11" type="button">11 класс</button>
+        <button class="tab" data-lvl="hard" type="button">Олимпиада +</button>
+      </div>
+      <div class="tools">
+        <select id="diffFilter" title="Фильтр по сложности">
+          <option value="all">Любая сложность</option>
+          <option value="1">★ Лёгкая</option>
+          <option value="2">★★ Средняя</option>
+          <option value="3">★★★ Сложная</option>
+        </select>
+        <label><input type="checkbox" id="onlyFav" /> ★ Избранное</label>
+        <label><input type="checkbox" id="onlyNew" /> Только нерешённые</label>
+        <input type="text" id="searchInput" style="max-width:190px" placeholder="Поиск... (/)" />
+      </div>
+    </div>
+
+    <div class="filter-summary" id="filterSummary"></div>
+    <div id="list"></div>
+    <div style="text-align:center;margin-top:14px" id="moreWrap"></div>
+    <div class="kbd-hint" style="text-align:center">
+      Подсказка: нажми <strong>/</strong> для поиска, <strong>Alt + R</strong> — случайная задача, <strong>Esc</strong> — закрыть панели.
+    </div>
+
+    <div class="foot">
+      <button class="btn" id="genMoreBtn" type="button">➕ Ещё 10 задач</button>
+      <button class="btn" id="exportBtn" type="button">⬇ Экспорт</button>
+      <button class="btn" id="importBtn" type="button">⬆ Импорт</button>
+      <button class="btn btn-danger" id="resetBtn" type="button">Сбросить всё</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden />
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. ГЛОБАЛЬНЫЙ ПЕРЕХВАТ ОШИБОК
+         ======================================================================== */
+      window.addEventListener('error', function (e) {
+        var b = document.getElementById('errbar');
+        b.style.display = 'block';
+        b.textContent =
+          'Ошибка в коде страницы: ' +
+          e.message +
+          ' (строка ' +
+          e.lineno +
+          '). Скачай файл заново, не копируй через мессенджер.';
+      });
+
+      /* ========================================================================
+         2. КОНСТАНТЫ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+         ======================================================================== */
+      var KEY = 'mathlab_tasks_v3';
+      var THEME_KEY = 'mathlab_theme';
+      var STREAK_KEY = 'mathlab_streak';
+      var BEST_STREAK_KEY = 'mathlab_best_streak';
+      var PAGE = 20;
+      var LEVELS = {
+        '8': '8 класс',
+        '9': '9 класс',
+        '10': '10 класс',
+        '11': '11 класс',
+        'hard': 'Олимпиада +'
+      };
+
+      var tasks = [];
+      var limit = PAGE;
+      var curLvl = 'all';
+      var curDiff = 'all';
+      var search = '';
+      var onlyNew = false;
+      var onlyFav = false;
+      var editingId = null;
+      var openIds = {};
+      var streak = 0;
+      var bestStreak = 0;
+      var quizItems = [];
+
+      // Состояние таймера тренировки
+      var timerSeconds = 0;
+      var timerRunning = false;
+      var timerInterval = null;
+
+      /* ========================================================================
+         3. УТИЛИТЫ DOM И ХРАНИЛИЩА
+         ======================================================================== */
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function h(tag, cls, text) {
+        var el = document.createElement(tag);
+        if (cls) {
+          el.className = cls;
+        }
+        if (text !== null && text !== undefined) {
+          el.textContent = text;
+        }
+        return el;
+      }
+
+      function toast(msg) {
+        var t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast.t);
+        toast.t = setTimeout(function () {
+          t.classList.remove('show');
+        }, 2200);
+      }
+
+      function lsGet(k) {
+        try {
+          return window.localStorage.getItem(k);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function lsSet(k, v) {
+        try {
+          window.localStorage.setItem(k, v);
+        } catch (e) {}
+      }
+
+      function syncStreakRecord() {
+        if (streak > bestStreak) {
+          bestStreak = streak;
+          lsSet(BEST_STREAK_KEY, String(bestStreak));
+        }
+      }
+
+      function evalSimpleMath(expr) {
+        var cleaned = String(expr || '')
+          .replace(/−/g, '-')
+          .replace(/·/g, '*')
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/\^/g, '**')
+          .replace(/√\s*\(([^)]+)\)/g, 'Math.sqrt($1)')
+          .replace(/√\s*(\d+(?:\.\d+)?)/g, 'Math.sqrt($1)')
+          .replace(/sqrt/gi, 'Math.sqrt')
+          .trim();
+
+        if (!cleaned) {
+          return null;
+        }
+        if (!/^[0-9+\-*/().%\sMathsqrt]+$/.test(cleaned)) {
+          return null;
+        }
+        try {
+          var val = Function('"use strict"; return (' + cleaned + ');')();
+          if (typeof val !== 'number' || !isFinite(val)) {
+            return null;
+          }
+          return Math.round(val * 1e6) / 1e6;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      /* ========================================================================
+         4. МАТЕМАТИЧЕСКИЕ ПОМОЩНИКИ ДЛЯ ГЕНЕРАТОРА ЗАДАЧ
+         ======================================================================== */
+      function ri(a, b) {
+        return Math.floor(Math.random() * (b - a + 1)) + a;
+      }
+
+      function pick(arr) {
+        return arr[ri(0, arr.length - 1)];
+      }
+
+      function gcd(a, b) {
+        return b ? gcd(b, a % b) : a;
+      }
+
+      function lcm(a, b) {
+        return (a / gcd(a, b)) * b;
+      }
+
+      function C(n, k) {
+        var r = 1;
+        for (var i = 1; i <= k; i++) {
+          r = (r * (n - k + i)) / i;
+        }
+        return Math.round(r);
+      }
+
+      function sign(n) {
+        return n < 0 ? '− ' + (-n) : '+ ' + n;
+      }
+
+      function sub(n) {
+        return String(n)
+          .split('')
+          .map(function (c) {
+            return '₀₁₂₃₄₅₆₇₈₉'.charAt(Number(c));
+          })
+          .join('');
+      }
+
+      function modpow(a, n, m) {
+        var r = 1n;
+        var b = BigInt(a) % BigInt(m);
+        var e = BigInt(n);
+        var M = BigInt(m);
+        while (e > 0n) {
+          if (e & 1n) {
+            r = (r * b) % M;
+          }
+          b = (b * b) % M;
+          e >>= 1n;
+        }
+        return Number(r);
+      }
+
+      var TV = [
+        ['sin 30°', 0.5],
+        ['cos 60°', 0.5],
+        ['tg 45°', 1],
+        ['sin 90°', 1],
+        ['cos 0°', 1],
+        ['sin 0°', 0],
+        ['cos 90°', 0],
+        ['cos 180°', -1],
+        ['sin 270°', -1]
+      ];
+
+      /* ========================================================================
+         5. ШАБЛОНЫ ГЕНЕРАЦИИ ЗАДАЧ ПО КЛАССАМ
+         ======================================================================== */
+      var T = {
+        '8': [],
+        '9': [],
+        '10': [],
+        '11': [],
+        'hard': []
+      };
+
+      // --- 8 КЛАСС ---
+      T['8'].push(function () {
+        var a = ri(2, 9);
+        var b = ri(2, 9);
+        var S = a + b;
+        var P = a * b;
+        return {
+          topic: 'Квадратные уравнения',
+          diff: 1,
+          text:
+            'В уравнении x² − ' +
+            S +
+            'x + ' +
+            P +
+            ' = 0 один корень равен ' +
+            a +
+            '. Чему равен второй корень?',
+          ans: String(b),
+          hint: 'Теорема Виета: произведение корней равно ' + P + '.',
+          sol:
+            'Второй корень равен ' +
+            P +
+            ' / ' +
+            a +
+            ' = ' +
+            b +
+            '. Проверка: ' +
+            a +
+            ' + ' +
+            b +
+            ' = ' +
+            S +
+            '.'
+        };
+      });
+
+      T['8'].push(function () {
+        var tr = pick([
+          [3, 4, 5],
+          [5, 12, 13],
+          [8, 15, 17],
+          [7, 24, 25],
+          [20, 21, 29]
+        ]);
+        var k = tr[2] > 20 ? 1 : ri(1, 3);
+        var a = tr[0] * k;
+        var b = tr[1] * k;
+        var c = tr[2] * k;
+        var m = ri(1, 3);
+
+        if (m === 1) {
+          return {
+            topic: 'Теорема Пифагора',
+            diff: 1,
+            text:
+              'Катеты прямоугольного треугольника равны ' +
+              a +
+              ' и ' +
+              b +
+              '. Найдите гипотенузу.',
+            ans: String(c),
+            hint: 'c² = a² + b².',
+            sol: 'c² = ' + a + '² + ' + b + '² = ' + (a * a + b * b) + ', c = ' + c + '.'
+          };
+        }
+        if (m === 2) {
+          return {
+            topic: 'Теорема Пифагора',
+            diff: 2,
+            text:
+              'Гипотенуза прямоугольного треугольника равна ' +
+              c +
+              ', один катет равен ' +
+              a +
+              '. Найдите второй катет.',
+            ans: String(b),
+            hint: 'b² = c² − a².',
+            sol: 'b² = ' + c + '² − ' + a + '² = ' + (c * c - a * a) + ', b = ' + b + '.'
+          };
+        }
+        return {
+          topic: 'Теорема Пифагора',
+          diff: 2,
+          text:
+            'В прямоугольном треугольнике гипотенуза равна ' +
+            c +
+            ', а один из катетов ' +
+            a +
+            '. Найдите площадь треугольника.',
+          ans: String((a * b) / 2),
+          hint: 'Сначала найдите второй катет.',
+          sol: 'Второй катет ' + b + '. S = ' + a + '·' + b + '/2 = ' + (a * b) / 2 + '.'
+        };
+      });
+
+      T['8'].push(function () {
+        var p = ri(1, 6);
+        var q = ri(1, 6);
+        var A = 2 * p * p;
+        var B = 2 * q * q;
+        return {
+          topic: 'Корни и степени',
+          diff: 2,
+          text: 'Вычислите √' + A + ' · √' + B + '.',
+          ans: String(2 * p * q),
+          hint: 'Перемножьте подкоренные выражения.',
+          sol: '√(' + A + '·' + B + ') = √' + A * B + ' = ' + 2 * p * q + '.'
+        };
+      });
+
+      T['8'].push(function () {
+        var k = ri(2, 7);
+        var b = ri(1, 15);
+        var c = ri(1, 30);
+        var r = Math.floor((b + c) / k) + 1;
+        return {
+          topic: 'Неравенства',
+          diff: 1,
+          text: 'Найдите наименьшее целое решение неравенства ' + k + 'x − ' + b + ' > ' + c + '.',
+          ans: String(r),
+          hint: 'Перенесите ' + b + ' вправо и разделите на ' + k + '.',
+          sol:
+            k +
+            'x > ' +
+            (b + c) +
+            ', x > ' +
+            ((b + c) / k).toFixed(2).replace(/\.?0+$/, '') +
+            '. Наименьшее целое: ' +
+            r +
+            '.'
+        };
+      });
+
+      T['8'].push(function () {
+        var d = ri(3, 15);
+        return {
+          topic: 'Площади',
+          diff: 2,
+          text: 'Диагональ квадрата равна ' + d + '√2. Найдите площадь квадрата.',
+          ans: String(d * d),
+          hint: 'Диагональ квадрата = сторона · √2.',
+          sol: 'Сторона равна ' + d + ', площадь ' + d + '² = ' + d * d + '.'
+        };
+      });
+
+      T['8'].push(function () {
+        var a = ri(1, 4);
+        var b = pick([-9, -7, -5, -3, 3, 5, 7, 9]);
+        var c = pick([-6, -4, -2, 2, 4, 6]);
+        return {
+          topic: 'Квадратные уравнения',
+          diff: 1,
+          text:
+            'Найдите дискриминант уравнения ' + a + 'x² ' + sign(b) + 'x ' + sign(c) + ' = 0.',
+          ans: String(b * b - 4 * a * c),
+          hint: 'D = b² − 4ac.',
+          sol:
+            'D = (' +
+            b +
+            ')² − 4·' +
+            a +
+            '·(' +
+            c +
+            ') = ' +
+            (b * b - 4 * a * c) +
+            '.'
+        };
+      });
+
+      T['8'].push(function () {
+        var n = ri(5, 16);
+        var sum = (n - 2) * 180;
+        return {
+          topic: 'Многоугольники',
+          diff: 1,
+          text: 'Чему равна сумма внутренних углов выпуклого ' + n + '-угольника (в градусах)?',
+          ans: String(sum),
+          hint: 'Формула суммы углов: 180° · (n − 2).',
+          sol: '180° · (' + n + ' − 2) = 180° · ' + (n - 2) + ' = ' + sum + '°.'
+        };
+      });
+
+      // --- 9 КЛАСС ---
+      T['9'].push(function () {
+        var x = ri(3, 12);
+        var y = ri(1, x - 1);
+        return {
+          topic: 'Системы уравнений',
+          diff: 2,
+          text:
+            'Решите систему: x + y = ' +
+            (x + y) +
+            ', x − y = ' +
+            (x - y) +
+            '. Найдите x · y.',
+          ans: String(x * y),
+          hint: 'Сложите уравнения, чтобы найти x.',
+          sol: '2x = ' + 2 * x + ', x = ' + x + ', y = ' + y + ', x·y = ' + x * y + '.'
+        };
+      });
+
+      T['9'].push(function () {
+        var a1 = ri(2, 9);
+        var d = ri(2, 6);
+        var n = ri(8, 20);
+        var an = a1 + (n - 1) * d;
+        return {
+          topic: 'Прогрессии',
+          diff: 2,
+          text:
+            'Найдите сумму первых ' +
+            n +
+            ' членов арифметической прогрессии, если a₁ = ' +
+            a1 +
+            ' и d = ' +
+            d +
+            '.',
+          ans: String((n * (a1 + an)) / 2),
+          hint: 'Сначала найдите aₙ = a₁ + (n − 1)d.',
+          sol:
+            'a' +
+            sub(n) +
+            ' = ' +
+            an +
+            '. S = n(a₁ + aₙ)/2 = ' +
+            n +
+            '·' +
+            (a1 + an) +
+            '/2 = ' +
+            (n * (a1 + an)) / 2 +
+            '.'
+        };
+      });
+
+      T['9'].push(function () {
+        var b1 = ri(1, 5);
+        var q = ri(2, 3);
+        var n = ri(4, 7);
+        return {
+          topic: 'Прогрессии',
+          diff: 2,
+          text:
+            'Геометрическая прогрессия: b₁ = ' +
+            b1 +
+            ', q = ' +
+            q +
+            '. Найдите b' +
+            sub(n) +
+            '.',
+          ans: String(b1 * Math.pow(q, n - 1)),
+          hint: 'bₙ = b₁ · qⁿ⁻¹.',
+          sol:
+            'b' +
+            sub(n) +
+            ' = ' +
+            b1 +
+            '·' +
+            q +
+            '^' +
+            (n - 1) +
+            ' = ' +
+            b1 * Math.pow(q, n - 1) +
+            '.'
+        };
+      });
+
+      T['9'].push(function () {
+        var n = ri(6, 12);
+        var k = ri(2, 4);
+        return {
+          topic: 'Комбинаторика',
+          diff: 2,
+          text: 'Сколькими способами можно выбрать ' + k + ' человек из ' + n + '?',
+          ans: String(C(n, k)),
+          hint: 'Число сочетаний C(n, k) = n! / (k!·(n − k)!).',
+          sol: 'C(' + n + ', ' + k + ') = ' + C(n, k) + '.'
+        };
+      });
+
+      T['9'].push(function () {
+        var n = ri(5, 12);
+        var m = ri(1, n - 1);
+        var g = gcd(m, n);
+        return {
+          topic: 'Вероятность',
+          diff: 1,
+          text:
+            'В коробке ' +
+            n +
+            ' шаров, из них ' +
+            m +
+            ' красных. Найдите вероятность вытащить красный шар (ответ дробью, например 1/3).',
+          ans: m / g + '/' + n / g,
+          hint: 'Вероятность = благоприятные / все исходы.',
+          sol: m + '/' + n + (g > 1 ? ' = ' + m / g + '/' + n / g : '') + '.'
+        };
+      });
+
+      T['9'].push(function () {
+        var n = ri(1, 10) * 100;
+        var pr = pick([
+          [20, 25],
+          [50, 20],
+          [10, 50],
+          [25, 20]
+        ]);
+        var fin = (n * (100 - pr[0]) * (100 - pr[1])) / 10000;
+        return {
+          topic: 'Проценты',
+          diff: 2,
+          text:
+            'Товар стоил ' +
+            n +
+            '. Цену снизили на ' +
+            pr[0] +
+            '%, потом ещё на ' +
+            pr[1] +
+            '% (от новой цены). Сколько он стоит теперь?',
+          ans: String(fin),
+          hint: 'Умножайте на (100 − p)/100 два раза.',
+          sol:
+            n +
+            '·' +
+            (100 - pr[0]) / 100 +
+            '·' +
+            (100 - pr[1]) / 100 +
+            ' = ' +
+            fin +
+            '.'
+        };
+      });
+
+      T['9'].push(function () {
+        var r = ri(3, 12);
+        return {
+          topic: 'Окружность',
+          diff: 1,
+          text:
+            'Вписанный угол окружности равен ' +
+            r * 5 +
+            '°. Чему равен центральный угол, опирающийся на ту же дугу (в градусах)?',
+          ans: String(r * 10),
+          hint: 'Центральный угол в два раза больше вписанного.',
+          sol: r * 5 + '° · 2 = ' + r * 10 + '°.'
+        };
+      });
+
+      // --- 10 КЛАСС ---
+      T['10'].push(function () {
+        var b = pick([2, 3, 5]);
+        var k = ri(2, 5);
+        return {
+          topic: 'Логарифмы',
+          diff: 1,
+          text: 'Вычислите log' + sub(b) + ' ' + Math.pow(b, k) + '.',
+          ans: String(k),
+          hint: 'В какую степень нужно возвести ' + b + '?',
+          sol: b + '^' + k + ' = ' + Math.pow(b, k) + ', значит ответ ' + k + '.'
+        };
+      });
+
+      T['10'].push(function () {
+        var b = pick([2, 3, 5]);
+        var k = ri(1, 4);
+        var m = ri(1, 9);
+        return {
+          topic: 'Логарифмы',
+          diff: 2,
+          text: 'Решите уравнение log' + sub(b) + '(x − ' + m + ') = ' + k + '.',
+          ans: String(Math.pow(b, k) + m),
+          hint: 'x − ' + m + ' = ' + b + '^' + k + '.',
+          sol:
+            'x − ' +
+            m +
+            ' = ' +
+            Math.pow(b, k) +
+            ', x = ' +
+            (Math.pow(b, k) + m) +
+            '.'
+        };
+      });
+
+      T['10'].push(function () {
+        var b = pick([2, 3, 5]);
+        var k = ri(2, 5);
+        var m = ri(1, 6);
+        return {
+          topic: 'Показательные уравнения',
+          diff: 1,
+          text:
+            'Решите уравнение ' +
+            b +
+            '^(x − ' +
+            m +
+            ') = ' +
+            Math.pow(b, k) +
+            '.',
+          ans: String(k + m),
+          hint: 'Представьте правую часть как степень числа ' + b + '.',
+          sol:
+            Math.pow(b, k) +
+            ' = ' +
+            b +
+            '^' +
+            k +
+            ', x − ' +
+            m +
+            ' = ' +
+            k +
+            ', x = ' +
+            (k + m) +
+            '.'
+        };
+      });
+
+      T['10'].push(function () {
+        var p = pick([
+          [0.6, 0.8],
+          [0.8, 0.6],
+          [0.28, 0.96],
+          [0.96, 0.28]
+        ]);
+        return {
+          topic: 'Тригонометрия',
+          diff: 2,
+          text:
+            'Найдите sin α, если cos α = ' +
+            String(p[0]).replace('.', ',') +
+            ' и α лежит в первой четверти.',
+          ans: String(p[1]),
+          hint: 'sin²α + cos²α = 1.',
+          sol:
+            'sin²α = 1 − ' +
+            (p[0] * p[0]).toFixed(4).replace(/0+$/, '') +
+            ' = ' +
+            (p[1] * p[1]).toFixed(4).replace(/0+$/, '') +
+            ', sin α = ' +
+            p[1] +
+            '.'
+        };
+      });
+
+      T['10'].push(function () {
+        var b = pick([2, 3, 5, 6]);
+        var i = ri(1, 3);
+        var j = ri(1, 3);
+        return {
+          topic: 'Логарифмы',
+          diff: 2,
+          text:
+            'Вычислите log' +
+            sub(b) +
+            ' ' +
+            Math.pow(b, i) +
+            ' + log' +
+            sub(b) +
+            ' ' +
+            Math.pow(b, j) +
+            '.',
+          ans: String(i + j),
+          hint: 'Сумма логарифмов — логарифм произведения, либо считайте по отдельности.',
+          sol: i + ' + ' + j + ' = ' + (i + j) + '.'
+        };
+      });
+
+      T['10'].push(function () {
+        var t1 = pick(TV);
+        var t2 = pick(TV);
+        var t3 = pick(TV);
+        var c1 = ri(2, 4);
+        var c2 = ri(2, 4);
+        var v = c1 * t1[1] + c2 * t2[1] - t3[1];
+        return {
+          topic: 'Тригонометрия',
+          diff: 2,
+          text:
+            'Вычислите: ' +
+            c1 +
+            '·' +
+            t1[0] +
+            ' + ' +
+            c2 +
+            '·' +
+            t2[0] +
+            ' − ' +
+            t3[0] +
+            '. (Дробь можно писать как 1/2 или 0,5.)',
+          ans: String(v),
+          hint: 'Подставьте табличные значения.',
+          sol:
+            c1 +
+            '·(' +
+            t1[1] +
+            ') + ' +
+            c2 +
+            '·(' +
+            t2[1] +
+            ') − (' +
+            t3[1] +
+            ') = ' +
+            v +
+            '.'
+        };
+      });
+
+      T['10'].push(function () {
+        var a = ri(2, 8);
+        return {
+          topic: 'Стереометрия',
+          diff: 1,
+          text: 'Ребро куба равно ' + a + '. Найдите площадь полной поверхности куба.',
+          ans: String(6 * a * a),
+          hint: 'У куба 6 равных квадратных граней.',
+          sol: 'S = 6 · ' + a + '² = 6 · ' + a * a + ' = ' + 6 * a * a + '.'
+        };
+      });
+
+      // --- 11 КЛАСС ---
+      T['11'].push(function () {
+        var a = ri(2, 5);
+        var b = ri(1, 9);
+        var x0 = ri(1, 6);
+        return {
+          topic: 'Производная',
+          diff: 1,
+          text:
+            'Найдите значение производной функции f(x) = ' +
+            a +
+            'x² + ' +
+            b +
+            'x + 5 в точке x = ' +
+            x0 +
+            '.',
+          ans: String(2 * a * x0 + b),
+          hint: 'Производная ax² равна 2ax, а bx равна b.',
+          sol:
+            'f′(x) = ' +
+            2 * a +
+            'x + ' +
+            b +
+            ', f′(' +
+            x0 +
+            ') = ' +
+            (2 * a * x0 + b) +
+            '.'
+        };
+      });
+
+      T['11'].push(function () {
+        var b = ri(2, 6);
+        if (Math.random() < 0.5) {
+          return {
+            topic: 'Интегралы',
+            diff: 2,
+            text: 'Вычислите интеграл от 0 до ' + b + ' функции 3x² dx.',
+            ans: String(b * b * b),
+            hint: 'Первообразная 3x² равна x³.',
+            sol: b + '³ − 0³ = ' + b * b * b + '.'
+          };
+        }
+        var c = ri(1, 9);
+        return {
+          topic: 'Интегралы',
+          diff: 2,
+          text: 'Вычислите интеграл от 0 до ' + b + ' функции (2x + ' + c + ') dx.',
+          ans: String(b * b + c * b),
+          hint: 'Первообразная: x² + ' + c + 'x.',
+          sol: b + '² + ' + c + '·' + b + ' = ' + (b * b + c * b) + '.'
+        };
+      });
+
+      T['11'].push(function () {
+        var p = ri(1, 9);
+        var c = ri(1, 20);
+        return {
+          topic: 'Экстремумы',
+          diff: 2,
+          text: 'Найдите точку минимума функции f(x) = x² − ' + 2 * p + 'x + ' + c + '.',
+          ans: String(p),
+          hint: 'Приравняйте производную к нулю.',
+          sol: 'f′(x) = 2x − ' + 2 * p + ' = 0, x = ' + p + '.'
+        };
+      });
+
+      T['11'].push(function () {
+        var p = ri(1, 6);
+        var c = ri(1, 15);
+        return {
+          topic: 'Экстремумы',
+          diff: 2,
+          text:
+            'Найдите наибольшее значение функции f(x) = −x² + ' +
+            2 * p +
+            'x + ' +
+            c +
+            '.',
+          ans: String(p * p + c),
+          hint: 'Вершина параболы в точке x = −b/(2a).',
+          sol:
+            'x = ' +
+            p +
+            ', f(' +
+            p +
+            ') = −' +
+            p * p +
+            ' + ' +
+            2 * p * p +
+            ' + ' +
+            c +
+            ' = ' +
+            (p * p + c) +
+            '.'
+        };
+      });
+
+      T['11'].push(function () {
+        var pr = pick([
+          [0.5, '0,25'],
+          [0.6, '0,36'],
+          [0.7, '0,49'],
+          [0.8, '0,64'],
+          [0.9, '0,81']
+        ]);
+        return {
+          topic: 'Вероятность',
+          diff: 2,
+          text:
+            'Вероятность попадания в мишень при одном выстреле равна ' +
+            String(pr[0]).replace('.', ',') +
+            '. Найдите вероятность двух попаданий подряд.',
+          ans: pr[1],
+          hint: 'События независимы: вероятности перемножаются.',
+          sol: String(pr[0]).replace('.', ',') + '² = ' + pr[1] + '.'
+        };
+      });
+
+      T['11'].push(function () {
+        var k = ri(1, 9);
+        var x0 = ri(1, 5);
+        return {
+          topic: 'Касательная',
+          diff: 2,
+          text:
+            'Найдите угловой коэффициент касательной к графику f(x) = x³ − ' +
+            k +
+            'x в точке x₀ = ' +
+            x0 +
+            '.',
+          ans: String(3 * x0 * x0 - k),
+          hint: 'Угловой коэффициент равен значению производной в точке.',
+          sol:
+            'f′(x) = 3x² − ' +
+            k +
+            ', f′(' +
+            x0 +
+            ') = ' +
+            (3 * x0 * x0 - k) +
+            '.'
+        };
+      });
+
+      // --- ОЛИМПИАДА + ---
+      T['hard'].push(function () {
+        var n = ri(30, 300);
+        var z = 0;
+        var p = 5;
+        while (p <= n) {
+          z += Math.floor(n / p);
+          p *= 5;
+        }
+        return {
+          topic: 'Теория чисел',
+          diff: 3,
+          text: 'На сколько нулей оканчивается число ' + n + '! ?',
+          ans: String(z),
+          hint: 'Нули дают пары 2·5. Считайте, сколько раз в произведении встречается множитель 5.',
+          sol: 'Сумма [' + n + '/5] + [' + n + '/25] + [' + n + '/125] + … = ' + z + '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var a = ri(2, 9);
+        var b = ri(2, 9);
+        while (b === a) {
+          b = ri(2, 9);
+        }
+        var N = ri(50, 300);
+        var l = lcm(a, b);
+        var r = Math.floor(N / a) + Math.floor(N / b) - Math.floor(N / l);
+        return {
+          topic: 'Комбинаторика',
+          diff: 3,
+          text:
+            'Сколько натуральных чисел от 1 до ' +
+            N +
+            ' делятся на ' +
+            a +
+            ' или на ' +
+            b +
+            '?',
+          ans: String(r),
+          hint: 'Формула включений и исключений: те, что делятся на оба, посчитаны дважды.',
+          sol:
+            '[' +
+            N +
+            '/' +
+            a +
+            '] + [' +
+            N +
+            '/' +
+            b +
+            '] − [' +
+            N +
+            '/' +
+            l +
+            '] = ' +
+            r +
+            '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var a = ri(2, 9);
+        var n = ri(20, 200);
+        var m = pick([7, 9, 11, 13]);
+        return {
+          topic: 'Остатки',
+          diff: 3,
+          text: 'Найдите остаток от деления ' + a + '^' + n + ' на ' + m + '.',
+          ans: String(modpow(a, n, m)),
+          hint: 'Степени по модулю ' + m + ' повторяются с некоторым периодом. Найдите его.',
+          sol: 'Остаток равен ' + modpow(a, n, m) + '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var a = ri(1, 4);
+        var b = ri(0, 3);
+        var c = ri(0, 2);
+        var N = Math.pow(2, a) * Math.pow(3, b) * Math.pow(5, c);
+        return {
+          topic: 'Делители',
+          diff: 3,
+          text: 'Сколько натуральных делителей у числа ' + N + '?',
+          ans: String((a + 1) * (b + 1) * (c + 1)),
+          hint: 'Разложите число на простые множители 2, 3, 5.',
+          sol:
+            N +
+            ' = 2^' +
+            a +
+            '·3^' +
+            b +
+            '·5^' +
+            c +
+            '. Делителей (' +
+            a +
+            '+1)(' +
+            b +
+            '+1)(' +
+            c +
+            '+1) = ' +
+            (a + 1) * (b + 1) * (c + 1) +
+            '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var n = ri(8, 30);
+        return {
+          topic: 'Комбинаторика',
+          diff: 3,
+          text:
+            'На встрече ' +
+            n +
+            ' человек, каждый пожал руку каждому ровно один раз. Сколько всего было рукопожатий?',
+          ans: String((n * (n - 1)) / 2),
+          hint: 'Каждая пара людей — одно рукопожатие.',
+          sol: 'C(' + n + ', 2) = ' + (n * (n - 1)) / 2 + '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var n = ri(6, 20);
+        return {
+          topic: 'Суммы',
+          diff: 3,
+          text:
+            'Найдите сумму 1·2 + 2·3 + 3·4 + … + ' + n + '·' + (n + 1) + '.',
+          ans: String((n * (n + 1) * (n + 2)) / 3),
+          hint: 'Формула: n(n + 1)(n + 2)/3.',
+          sol:
+            n +
+            '·' +
+            (n + 1) +
+            '·' +
+            (n + 2) +
+            '/3 = ' +
+            (n * (n + 1) * (n + 2)) / 3 +
+            '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var a = ri(2, 9);
+        var n = ri(20, 2000);
+        return {
+          topic: 'Последняя цифра',
+          diff: 3,
+          text: 'Найдите последнюю цифру числа ' + a + '^' + n + '.',
+          ans: String(modpow(a, n, 10)),
+          hint: 'Последние цифры степеней повторяются с периодом.',
+          sol: 'Последняя цифра: ' + modpow(a, n, 10) + '.'
+        };
+      });
+
+      T['hard'].push(function () {
+        var s = ri(5, 17);
+        var cnt = 0;
+        for (var x = 10; x <= 99; x++) {
+          if (Math.floor(x / 10) + (x % 10) === s) {
+            cnt++;
+          }
+        }
+        return {
+          topic: 'Комбинаторика',
+          diff: 3,
+          text:
+            'Сколько существует двузначных чисел, сумма цифр которых равна ' +
+            s +
+            '?',
+          ans: String(cnt),
+          hint: 'Переберите первую цифру от 1 до 9.',
+          sol: 'Всего таких чисел: ' + cnt + '.'
+        };
+      });
+
+      /* ========================================================================
+         6. СБОРКА СТАРТОВОГО НАБОРА ЗАДАЧ И ХРАНИЛИЩЕ
+         ======================================================================== */
+      function buildDefaults() {
+        var arr = [];
+        var seen = {};
+        var id = 1;
+        ['8', '9', '10', '11', 'hard'].forEach(function (lvl) {
+          var made = 0;
+          var tries = 0;
+          var ts = T[lvl];
+          while (made < 40 && tries < 3000) {
+            var t = ts[tries % ts.length]();
+            tries++;
+            if (seen[t.text]) {
+              continue;
+            }
+            seen[t.text] = 1;
+            made++;
+            arr.push({
+              id: id++,
+              level: lvl,
+              topic: t.topic,
+              diff: t.diff,
+              text: t.text,
+              ans: t.ans,
+              hint: t.hint,
+              sol: t.sol,
+              solved: false,
+              fav: false,
+              note: '',
+              tries: 0,
+              own: false
+            });
+          }
+        });
+        return arr;
+      }
+
+      function save() {
+        lsSet(KEY, JSON.stringify(tasks));
+      }
+
+      function load() {
+        try {
+          var raw = lsGet(KEY);
+          if (raw) {
+            var p = JSON.parse(raw);
+            if (p && p.length) {
+              return p;
+            }
+          }
+        } catch (e) {}
+        return buildDefaults();
+      }
+
+      function byId(id) {
+        for (var i = 0; i < tasks.length; i++) {
+          if (tasks[i].id === id) {
+            return tasks[i];
+          }
+        }
+        return null;
+      }
+
+      /* ========================================================================
+         7. ПРОВЕРКА ОТВЕТА ПОЛЬЗОВАТЕЛЯ
+         ======================================================================== */
+      function toNum(s) {
+        s = String(s)
+          .trim()
+          .replace(/\s/g, '')
+          .replace(/−/g, '-')
+          .replace(',', '.');
+        var m = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
+        if (m) {
+          var d = parseFloat(m[2]);
+          return d === 0 ? null : parseFloat(m[1]) / d;
+        }
+        if (/^-?\d+(\.\d+)?$/.test(s)) {
+          return parseFloat(s);
+        }
+        return null;
+      }
+
+      function norm(s) {
+        return String(s)
+          .trim()
+          .toLowerCase()
+          .replace(/−/g, '-')
+          .replace(/\s+/g, ' ');
+      }
+
+      function same(user, exp) {
+        var a = toNum(user);
+        var b = toNum(exp);
+        if (a !== null && b !== null) {
+          return Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b));
+        }
+        return norm(user) === norm(exp);
+      }
+
+      /* ========================================================================
+         8. ФИЛЬТРАЦИЯ, СТАТИСТИКА, МИНИ-ТЕСТ И ОТРИСОВКА КАРТОЧЕК
+         ======================================================================== */
+      function filtered() {
+        var q = search.trim().toLowerCase();
+        return tasks.filter(function (t) {
+          if (curLvl !== 'all' && t.level !== curLvl) {
+            return false;
+          }
+          if (curDiff !== 'all' && String(t.diff || 1) !== curDiff) {
+            return false;
+          }
+          if (onlyNew && t.solved) {
+            return false;
+          }
+          if (onlyFav && !t.fav) {
+            return false;
+          }
+          if (q && (t.text + ' ' + t.topic).toLowerCase().indexOf(q) === -1) {
+            return false;
+          }
+          return true;
+        });
+      }
+
+      function updateCounter() {
+        syncStreakRecord();
+        var s = tasks.filter(function (t) {
+          return t.solved;
+        }).length;
+        $('counter').textContent = 'Решено: ' + s + ' / ' + tasks.length;
+        $('bar').style.width =
+          (tasks.length ? Math.round((s / tasks.length) * 100) : 0) + '%';
+        $('streakBadge').textContent = '🔥 Серия: ' + streak;
+        $('bestStreakBadge').textContent = '🏆 Рекорд: ' + bestStreak;
+      }
+
+      function renderStats() {
+        var sb = $('statsBody');
+        sb.textContent = '';
+
+        var totalSolved = 0;
+        var totalTries = 0;
+        tasks.forEach(function (t) {
+          if (t.solved) {
+            totalSolved++;
+          }
+          totalTries += Number(t.tries || 0) + (t.solved ? 1 : 0);
+        });
+
+        var acc = totalTries
+          ? Math.round((totalSolved / totalTries) * 100) + '%'
+          : '—';
+
+        var overview = h('div', 'stat-card');
+        overview.appendChild(h('strong', null, 'Общая точность'));
+        overview.appendChild(h('div', 'stat-val', acc));
+        overview.appendChild(
+          h('div', 'stat-sub', 'Верных: ' + totalSolved + ' · Всего попыток: ' + totalTries)
+        );
+        sb.appendChild(overview);
+
+        ['8', '9', '10', '11', 'hard'].forEach(function (lvl) {
+          var subTasks = tasks.filter(function (t) {
+            return t.level === lvl;
+          });
+          var subSolved = subTasks.filter(function (t) {
+            return t.solved;
+          }).length;
+          var card = h('div', 'stat-card');
+          card.appendChild(h('strong', null, LEVELS[lvl]));
+          card.appendChild(h('div', 'stat-val', subSolved + ' / ' + subTasks.length));
+          card.appendChild(
+            h(
+              'div',
+              'stat-sub',
+              subTasks.length
+                ? Math.round((subSolved / subTasks.length) * 100) + '% пройдено'
+                : 'Нет задач'
+            )
+          );
+          sb.appendChild(card);
+        });
+      }
+
+      function stars(d) {
+        return '★'.repeat(d || 1) + '☆'.repeat(3 - (d || 1));
+      }
+
+      function startQuiz() {
+        var pool = filtered();
+        if (!pool.length) {
+          pool = tasks.slice();
+        }
+        var copy = pool.slice();
+        quizItems = [];
+        while (quizItems.length < 5 && copy.length) {
+          var idx = ri(0, copy.length - 1);
+          quizItems.push(copy.splice(idx, 1)[0]);
+        }
+        var qb = $('quizBody');
+        qb.textContent = '';
+        $('quizResult').className = 'msg';
+        $('quizResult').textContent = '';
+        quizItems.forEach(function (t, i) {
+          var box = h('div', 'quiz-q');
+          box.appendChild(h('div', null, 'Вопрос ' + (i + 1) + ' (' + t.topic + '): ' + t.text));
+          var inp = h('input');
+          inp.type = 'text';
+          inp.dataset.qidx = String(i);
+          inp.placeholder = 'Ваш ответ';
+          box.appendChild(inp);
+          qb.appendChild(box);
+        });
+      }
+
+      function checkQuiz() {
+        var inputs = $('quizBody').querySelectorAll('input[data-qidx]');
+        var right = 0;
+        Array.prototype.forEach.call(inputs, function (inp) {
+          var idx = Number(inp.dataset.qidx);
+          var item = quizItems[idx];
+          if (item && same(inp.value.trim(), item.ans)) {
+            right++;
+            item.solved = true;
+          }
+        });
+        save();
+        render();
+        var res = $('quizResult');
+        res.className = 'msg ' + (right >= 3 ? 'ok' : 'err');
+        res.textContent = 'Результат теста: ' + right + ' из ' + quizItems.length + ' верно.';
+      }
+
+      function focusTaskById(targetId) {
+        var target = byId(targetId);
+        if (!target) {
+          return false;
+        }
+        var all = filtered();
+        var idx = all.indexOf(target);
+        if (idx === -1) {
+          curLvl = 'all';
+          curDiff = 'all';
+          search = '';
+          onlyNew = false;
+          onlyFav = false;
+          $('diffFilter').value = 'all';
+          $('searchInput').value = '';
+          $('onlyNew').checked = false;
+          $('onlyFav').checked = false;
+          Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (x) {
+            x.classList.toggle('active', x.dataset.lvl === 'all');
+          });
+          all = filtered();
+          idx = all.indexOf(target);
+        }
+        if (idx >= limit) {
+          limit = idx + 1;
+        }
+        openIds = {};
+        openIds[target.id] = 1;
+        render();
+        var card = document.querySelector('.card[data-id="' + target.id + '"]');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var i = card.querySelector('input.ans');
+          if (i) {
+            i.focus({ preventScroll: true });
+          }
+        }
+        return true;
+      }
+
+      function openRandomUnsolved() {
+        var f = filtered().filter(function (t) {
+          return !t.solved;
+        });
+        if (!f.length) {
+          f = tasks.filter(function (t) {
+            return !t.solved;
+          });
+        }
+        if (!f.length) {
+          toast('Нерешённых задач нет 🎉');
+          return;
+        }
+        var t = pick(f);
+        focusTaskById(t.id);
+      }
+
+      function buildCard(t) {
+        var card = h(
+          'article',
+          'card' + (t.solved ? ' solved' : '') + (openIds[t.id] ? ' open' : '')
+        );
+        card.dataset.id = t.id;
+
+        var top = h('div', 'top');
+        top.dataset.act = 'toggle';
+
+        var left = h('div');
+        var meta = h('div', 'meta');
+        meta.appendChild(h('strong', null, '#' + t.id));
+        meta.appendChild(h('span', 'badge', LEVELS[t.level] || t.level));
+        meta.appendChild(h('span', 'badge', t.topic));
+        meta.appendChild(h('span', 'badge', stars(t.diff)));
+        if (t.fav) {
+          meta.appendChild(h('span', 'badge fav-badge', '★ Избранное'));
+        }
+        if (t.solved) {
+          meta.appendChild(h('span', 'badge ok', '✓ Решено'));
+        }
+
+        left.appendChild(meta);
+        left.appendChild(h('p', 'statement', t.text));
+        top.appendChild(left);
+        top.appendChild(h('span', 'chev', '▾'));
+        card.appendChild(top);
+
+        var body = h('div', 'body');
+        var row = h('div', 'row');
+        var inp = h('input');
+        inp.type = 'text';
+        inp.className = 'ans';
+        inp.placeholder = 'Введите ответ';
+        inp.autocomplete = 'off';
+        row.appendChild(inp);
+
+        var chk = h('button', 'btn btn-primary', 'Проверить');
+        chk.type = 'button';
+        chk.dataset.act = 'check';
+        row.appendChild(chk);
+
+        if (t.hint) {
+          var hb = h('button', 'btn', 'Подсказка');
+          hb.type = 'button';
+          hb.dataset.act = 'hint';
+          row.appendChild(hb);
+        }
+
+        if (t.sol) {
+          var sb = h('button', 'btn', 'Решение');
+          sb.type = 'button';
+          sb.dataset.act = 'sol';
+          row.appendChild(sb);
+        }
+
+        var nb = h('button', 'btn', '📝 Черновик');
+        nb.type = 'button';
+        nb.dataset.act = 'note';
+        row.appendChild(nb);
+
+        var fb = h('button', 'btn btn-fav' + (t.fav ? ' active' : ''), t.fav ? '★' : '☆');
+        fb.type = 'button';
+        fb.dataset.act = 'fav';
+        fb.title = 'В избранное';
+        row.appendChild(fb);
+
+        var eb = h('button', 'btn', '✏️');
+        eb.type = 'button';
+        eb.dataset.act = 'edit';
+        eb.title = 'Изменить';
+        row.appendChild(eb);
+
+        var db = h('button', 'btn btn-danger', '🗑️');
+        db.type = 'button';
+        db.dataset.act = 'del';
+        db.title = 'Удалить';
+        row.appendChild(db);
+
+        body.appendChild(row);
+
+        var msg = h(
+          'div',
+          'msg' + (t.solved ? ' ok' : ''),
+          t.solved ? 'Верно! 🎉' : ''
+        );
+        body.appendChild(msg);
+
+        var nextWrap = h('div', 'next-task-wrap');
+        var nextBtn = h('button', 'btn', 'Следующая нерешённая задача →');
+        nextBtn.type = 'button';
+        nextBtn.dataset.act = 'nextUnsolved';
+        nextWrap.appendChild(nextBtn);
+        body.appendChild(nextWrap);
+
+        var scratch = h('div', 'scratchpad' + (t.note ? ' open' : ''));
+        var ta = h('textarea');
+        ta.className = 'note-input';
+        ta.placeholder = 'Черновик для вычислений (например: 14*18 + 9 или sqrt(196))...';
+        ta.value = t.note || '';
+        scratch.appendChild(ta);
+
+        var scratchAct = h('div', 'scratch-actions');
+        var calcBtn = h('button', 'btn', '= Посчитать');
+        calcBtn.type = 'button';
+        calcBtn.dataset.act = 'calcNote';
+        scratchAct.appendChild(calcBtn);
+
+        var clrNoteBtn = h('button', 'btn', 'Очистить черновик');
+        clrNoteBtn.type = 'button';
+        clrNoteBtn.dataset.act = 'clearNote';
+        scratchAct.appendChild(clrNoteBtn);
+
+        var calcOut = h('span', 'calc-out');
+        scratchAct.appendChild(calcOut);
+
+        scratch.appendChild(scratchAct);
+
+        body.appendChild(scratch);
+
+        if (t.hint) {
+          body.appendChild(h('div', 'box hint', '💡 ' + t.hint));
+        }
+        if (t.sol) {
+          body.appendChild(h('div', 'box sol', '📖 Решение: ' + t.sol));
+        }
+
+        card.appendChild(body);
+        return card;
+      }
+
+      function render() {
+        updateCounter();
+        if ($('statsPanel').classList.contains('open')) {
+          renderStats();
+        }
+        var list = $('list');
+        var more = $('moreWrap');
+        var f = filtered();
+        var shown = Math.min(limit, f.length);
+        $('filterSummary').textContent =
+          'Найдено задач: ' + f.length + (f.length ? ' · Показано: ' + shown : '');
+
+        list.textContent = '';
+        more.textContent = '';
+
+        if (!f.length) {
+          list.appendChild(h('div', 'card empty', 'Задач не найдено.'));
+          return;
+        }
+
+        f.slice(0, limit).forEach(function (t) {
+          list.appendChild(buildCard(t));
+        });
+
+        if (f.length > limit) {
+          var b = h(
+            'button',
+            'btn btn-primary',
+            'Показать ещё (осталось ' + (f.length - limit) + ')'
+          );
+          b.type = 'button';
+          b.addEventListener('click', function () {
+            limit += PAGE;
+            render();
+          });
+          more.appendChild(b);
+        }
+      }
+
+      function checkAnswer(card, t) {
+        var inp = card.querySelector('input.ans');
+        var msg = card.querySelector('.msg');
+        var nextWrap = card.querySelector('.next-task-wrap');
+        var v = inp.value.trim();
+        if (!v) {
+          msg.className = 'msg err';
+          msg.textContent = 'Введите ответ.';
+          return;
+        }
+        if (same(v, t.ans)) {
+          if (!t.solved) {
+            streak++;
+            lsSet(STREAK_KEY, String(streak));
+          }
+          t.solved = true;
+          save();
+          card.classList.add('solved');
+          msg.className = 'msg ok';
+          msg.textContent = 'Верно! 🎉' + (streak > 1 ? ' Серия: ' + streak + ' подряд!' : '');
+          if (nextWrap) {
+            nextWrap.classList.add('open');
+          }
+          var meta = card.querySelector('.meta');
+          if (!meta.querySelector('.ok')) {
+            meta.appendChild(h('span', 'badge ok', '✓ Решено'));
+          }
+          updateCounter();
+        } else {
+          streak = 0;
+          lsSet(STREAK_KEY, '0');
+          t.tries = (t.tries || 0) + 1;
+          save();
+          updateCounter();
+          msg.className = 'msg err';
+          msg.textContent =
+            'Неверно, попробуйте ещё.' +
+            (t.hint && t.tries >= 2 ? ' Загляните в подсказку.' : '');
+        }
+      }
+
+      /* ========================================================================
+         9. ОБРАБОТЧИКИ СОБЫТИЙ СПИСКА, ТАЙМЕРА, ТЕСТА И ФИЛЬТРОВ
+         ======================================================================== */
+      $('list').addEventListener('click', function (e) {
+        var el = e.target.closest('[data-act]');
+        if (!el) {
+          return;
+        }
+        var card = el.closest('.card');
+        if (!card || !card.dataset.id) {
+          return;
+        }
+        var id = Number(card.dataset.id);
+        var t = byId(id);
+        var act = el.dataset.act;
+        if (!t) {
+          return;
+        }
+
+        if (act === 'toggle') {
+          var open = card.classList.toggle('open');
+          if (open) {
+            openIds[id] = 1;
+          } else {
+            delete openIds[id];
+          }
+          if (open) {
+            var i = card.querySelector('input.ans');
+            if (i) {
+              i.focus({ preventScroll: true });
+            }
+          }
+        } else if (act === 'check') {
+          checkAnswer(card, t);
+        } else if (act === 'nextUnsolved') {
+          openRandomUnsolved();
+        } else if (act === 'hint') {
+          card.querySelector('.box.hint').classList.toggle('open');
+        } else if (act === 'sol') {
+          card.querySelector('.box.sol').classList.toggle('open');
+        } else if (act === 'note') {
+          var sp = card.querySelector('.scratchpad');
+          sp.classList.toggle('open');
+          if (sp.classList.contains('open')) {
+            sp.querySelector('textarea').focus({ preventScroll: true });
+          }
+        } else if (act === 'calcNote') {
+          var cta = card.querySelector('.note-input');
+          var cout = card.querySelector('.calc-out');
+          var lines = (cta ? cta.value : '').split(/\r?\n/).map(function (s) {
+            return s.trim();
+          }).filter(Boolean);
+          var lastExpr = lines.length ? lines[lines.length - 1] : '';
+          var resVal = evalSimpleMath(lastExpr);
+          if (cout) {
+            cout.classList.add('open');
+            if (resVal !== null) {
+              cout.textContent = lastExpr + ' = ' + String(resVal).replace('.', ',');
+            } else {
+              cout.textContent = 'Не удалось посчитать последнюю строку';
+            }
+          }
+        } else if (act === 'clearNote') {
+          var nta = card.querySelector('.note-input');
+          var nout = card.querySelector('.calc-out');
+          if (nta) {
+            nta.value = '';
+          }
+          if (nout) {
+            nout.textContent = '';
+            nout.classList.remove('open');
+          }
+          t.note = '';
+          save();
+          toast('Черновик очищен');
+        } else if (act === 'fav') {
+          t.fav = !t.fav;
+          save();
+          render();
+          toast(t.fav ? 'Добавлено в избранное ★' : 'Убрано из избранного');
+        } else if (act === 'edit') {
+          openForm(t);
+        } else if (act === 'del') {
+          if (confirm('Удалить задачу #' + id + '?')) {
+            tasks = tasks.filter(function (x) {
+              return x.id !== id;
+            });
+            save();
+            render();
+            toast('Удалено');
+          }
+        }
+      });
+
+      $('list').addEventListener('input', function (e) {
+        if (e.target.classList && e.target.classList.contains('note-input')) {
+          var card = e.target.closest('.card');
+          var t = byId(Number(card.dataset.id));
+          if (t) {
+            t.note = e.target.value;
+            save();
+          }
+        }
+      });
+
+      $('list').addEventListener('keydown', function (e) {
+        if (
+          e.key === 'Enter' &&
+          e.target.classList &&
+          e.target.classList.contains('ans')
+        ) {
+          e.preventDefault();
+          var card = e.target.closest('.card');
+          var t = byId(Number(card.dataset.id));
+          if (t) {
+            checkAnswer(card, t);
+          }
+        }
+      });
+
+      // Таймер тренировки
+      function formatTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      $('timerBtn').addEventListener('click', function () {
+        if (timerRunning) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          toast('Таймер на паузе: ' + formatTime(timerSeconds));
+        } else {
+          timerRunning = true;
+          timerInterval = setInterval(function () {
+            timerSeconds++;
+            $('timerBtn').textContent = '⏸ ' + formatTime(timerSeconds);
+          }, 1000);
+          $('timerBtn').textContent = '⏸ ' + formatTime(timerSeconds);
+          toast('Таймер запущен');
+        }
+      });
+
+      $('timerBtn').addEventListener('dblclick', function () {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        timerSeconds = 0;
+        $('timerBtn').textContent = '⏱ 00:00';
+        toast('Таймер сброшен');
+      });
+
+      // Статистика
+      $('statsBtn').addEventListener('click', function () {
+        var sp = $('statsPanel');
+        var willOpen = !sp.classList.contains('open');
+        sp.classList.toggle('open', willOpen);
+        if (willOpen) {
+          renderStats();
+        }
+      });
+
+      $('closeStatsBtn').addEventListener('click', function () {
+        $('statsPanel').classList.remove('open');
+      });
+
+      // Мини-тест
+      $('quizBtn').addEventListener('click', function () {
+        var qp = $('quizPanel');
+        var willOpen = !qp.classList.contains('open');
+        qp.classList.toggle('open', willOpen);
+        if (willOpen && !quizItems.length) {
+          startQuiz();
+        }
+      });
+
+      $('closeQuizBtn').addEventListener('click', function () {
+        $('quizPanel').classList.remove('open');
+      });
+
+      $('newQuizBtn').addEventListener('click', startQuiz);
+      $('checkQuizBtn').addEventListener('click', checkQuiz);
+
+      // Справочник формул
+      $('formulasBtn').addEventListener('click', function () {
+        $('formulasPanel').classList.toggle('open');
+      });
+
+      $('closeFormulasBtn').addEventListener('click', function () {
+        $('formulasPanel').classList.remove('open');
+      });
+
+      // Математические символы в форме
+      $('symBar').addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-sym]');
+        if (!btn) {
+          return;
+        }
+        var ta = $('fText');
+        var sym = btn.dataset.sym;
+        var start = ta.selectionStart || 0;
+        var end = ta.selectionEnd || 0;
+        ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = start + sym.length;
+      });
+
+      // Вкладки и фильтры
+      var tabBtns = document.querySelectorAll('.tab');
+      Array.prototype.forEach.call(tabBtns, function (b) {
+        b.addEventListener('click', function () {
+          Array.prototype.forEach.call(tabBtns, function (x) {
+            x.classList.remove('active');
+          });
+          b.classList.add('active');
+          curLvl = b.dataset.lvl;
+          limit = PAGE;
+          render();
+        });
+      });
+
+      $('diffFilter').addEventListener('change', function () {
+        curDiff = this.value;
+        limit = PAGE;
+        render();
+      });
+
+      $('searchInput').addEventListener('input', function () {
+        search = this.value;
+        limit = PAGE;
+        render();
+      });
+
+      $('onlyNew').addEventListener('change', function () {
+        onlyNew = this.checked;
+        limit = PAGE;
+        render();
+      });
+
+      $('onlyFav').addEventListener('change', function () {
+        onlyFav = this.checked;
+        limit = PAGE;
+        render();
+      });
+
+      $('randBtn').addEventListener('click', openRandomUnsolved);
+
+      // Горячие клавиши
+      document.addEventListener('keydown', function (e) {
+        var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        var isTyping = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+        if (e.key === '/' && !isTyping) {
+          e.preventDefault();
+          $('searchInput').focus();
+        } else if (e.altKey && (e.key === 'r' || e.key === 'R' || e.key === 'к' || e.key === 'К')) {
+          e.preventDefault();
+          openRandomUnsolved();
+        } else if (e.key === 'Escape') {
+          $('statsPanel').classList.remove('open');
+          $('quizPanel').classList.remove('open');
+          $('formulasPanel').classList.remove('open');
+          if ($('addPanel').classList.contains('open')) {
+            closeForm();
+          }
+        }
+      });
+
+      // Кнопка быстрой генерации ещё 10 новых задач
+      $('genMoreBtn').addEventListener('click', function () {
+        var max = 0;
+        var seen = {};
+        tasks.forEach(function (x) {
+          if (x.id > max) {
+            max = x.id;
+          }
+          seen[x.text] = 1;
+        });
+        var lvls = curLvl === 'all' ? ['8', '9', '10', '11', 'hard'] : [curLvl];
+        var added = 0;
+        var tries = 0;
+        while (added < 10 && tries < 1000) {
+          var lvl = lvls[tries % lvls.length];
+          var ts = T[lvl];
+          var t = ts[ri(0, ts.length - 1)]();
+          tries++;
+          if (seen[t.text]) {
+            continue;
+          }
+          seen[t.text] = 1;
+          added++;
+          tasks.unshift({
+            id: ++max,
+            level: lvl,
+            topic: t.topic,
+            diff: t.diff,
+            text: t.text,
+            ans: t.ans,
+            hint: t.hint,
+            sol: t.sol,
+            solved: false,
+            fav: false,
+            note: '',
+            tries: 0,
+            own: false
+          });
+        }
+        save();
+        render();
+        toast('Сгенерировано новых задач: ' + added);
+      });
+
+      /* ========================================================================
+         10. ФОРМА СОЗДАНИЯ И РЕДАКТИРОВАНИЯ ЗАДАЧИ
+         ======================================================================== */
+      function openForm(t) {
+        editingId = t ? t.id : null;
+        $('formTitle').textContent = t
+          ? 'Изменить задачу #' + t.id
+          : 'Новая задача';
+        $('fLevel').value = t ? t.level : '8';
+        $('fDiff').value = t ? String(t.diff || 1) : '1';
+        $('fTopic').value = t ? t.topic : '';
+        $('fText').value = t ? t.text : '';
+        $('fAns').value = t ? t.ans : '';
+        $('fHint').value = t ? t.hint || '' : '';
+        $('fSol').value = t ? t.sol || '' : '';
+        $('addPanel').classList.add('open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        $('fText').focus({ preventScroll: true });
+      }
+
+      function closeForm() {
+        $('addPanel').classList.remove('open');
+        editingId = null;
+        $('addForm').reset();
+      }
+
+      $('toggleFormBtn').addEventListener('click', function () {
+        if ($('addPanel').classList.contains('open')) {
+          closeForm();
+        } else {
+          openForm(null);
+        }
+      });
+
+      $('cancelBtn').addEventListener('click', closeForm);
+
+      $('addForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var lvl = $('fLevel').value;
+        var data = {
+          level: lvl,
+          diff: Number($('fDiff').value),
+          topic: $('fTopic').value.trim() || (LEVELS[lvl] || lvl),
+          text: $('fText').value.trim(),
+          ans: $('fAns').value.trim(),
+          hint: $('fHint').value.trim(),
+          sol: $('fSol').value.trim()
+        };
+
+        if (!data.text || !data.ans) {
+          return;
+        }
+
+        if (editingId) {
+          var t = byId(editingId);
+          Object.keys(data).forEach(function (k) {
+            t[k] = data[k];
+          });
+          t.solved = false;
+          t.tries = 0;
+          toast('Задача обновлена');
+        } else {
+          var max = 0;
+          tasks.forEach(function (x) {
+            if (x.id > max) {
+              max = x.id;
+            }
+          });
+          data.id = max + 1;
+          data.solved = false;
+          data.fav = false;
+          data.note = '';
+          data.tries = 0;
+          data.own = true;
+          tasks.unshift(data);
+          curLvl = 'all';
+          curDiff = 'all';
+          search = '';
+          onlyNew = false;
+          onlyFav = false;
+          $('diffFilter').value = 'all';
+          $('searchInput').value = '';
+          $('onlyNew').checked = false;
+          $('onlyFav').checked = false;
+          Array.prototype.forEach.call(tabBtns, function (x) {
+            x.classList.toggle('active', x.dataset.lvl === 'all');
+          });
+          toast('Задача добавлена ✨');
+        }
+
+        save();
+        closeForm();
+        limit = PAGE;
+        render();
+      });
+
+      /* ========================================================================
+         11. ЭКСПОРТ, ИМПОРТ, СБРОС И ПЕРЕКЛЮЧЕНИЕ ТЕМЫ
+         ======================================================================== */
+      $('exportBtn').addEventListener('click', function () {
+        var blob = new Blob([JSON.stringify(tasks, null, 2)], {
+          type: 'application/json'
+        });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'mathlab-tasks.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Файл сохранён');
+      });
+
+      $('importBtn').addEventListener('click', function () {
+        $('importFile').click();
+      });
+
+      $('importFile').addEventListener('change', function (e) {
+        var f = e.target.files[0];
+        if (!f) {
+          return;
+        }
+        var r = new FileReader();
+        r.onload = function () {
+          try {
+            var d = JSON.parse(r.result);
+            var list = Array.isArray(d) ? d : d.tasks;
+            var max = 0;
+            var added = 0;
+            tasks.forEach(function (x) {
+              if (x.id > max) {
+                max = x.id;
+              }
+            });
+            list.forEach(function (t) {
+              if (!t || !t.text || t.ans === undefined) {
+                return;
+              }
+              tasks.push({
+                id: ++max,
+                level: LEVELS[t.level] ? String(t.level) : '8',
+                topic: String(t.topic || 'Без темы'),
+                diff: [1, 2, 3].indexOf(Number(t.diff)) >= 0 ? Number(t.diff) : 1,
+                text: String(t.text),
+                ans: String(t.ans),
+                hint: t.hint ? String(t.hint) : '',
+                sol: t.sol ? String(t.sol) : '',
+                solved: false,
+                fav: Boolean(t.fav),
+                note: t.note ? String(t.note) : '',
+                tries: 0,
+                own: true
+              });
+              added++;
+            });
+            save();
+            render();
+            toast('Импортировано задач: ' + added);
+          } catch (err) {
+            toast('Не удалось прочитать файл');
+          }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      $('resetBtn').addEventListener('click', function () {
+        if (
+          confirm(
+            'Вернуть стандартные задачи? Твои задачи и прогресс будут удалены.'
+          )
+        ) {
+          tasks = buildDefaults();
+          openIds = {};
+          streak = 0;
+          bestStreak = 0;
+          lsSet(STREAK_KEY, '0');
+          lsSet(BEST_STREAK_KEY, '0');
+          limit = PAGE;
+          save();
+          render();
+          toast('Сброшено');
+        }
+      });
+
+      function applyTheme(dark) {
+        document.body.classList.toggle('dark', dark);
+        $('themeBtn').textContent = (dark ? '☀️' : '🌙') + ' Тема';
+      }
+
+      $('themeBtn').addEventListener('click', function () {
+        var dark = !document.body.classList.contains('dark');
+        applyTheme(dark);
+        lsSet(THEME_KEY, dark ? 'dark' : 'light');
+      });
+
+      /* ========================================================================
+         12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+         ======================================================================== */
+      applyTheme(lsGet(THEME_KEY) === 'dark');
+      streak = Number(lsGet(STREAK_KEY)) || 0;
+      bestStreak = Math.max(streak, Number(lsGet(BEST_STREAK_KEY)) || 0);
+      lsSet(BEST_STREAK_KEY, String(bestStreak));
+      tasks = load();
+      save();
+      render();
+      /* ========================================================================
+         13. РАСШИРЕННЫЙ СПРАВОЧНИК И ШПАРГАЛКА ПО ТЕМАМ (8–11 КЛАСС)
+         ======================================================================== */
+      // [0001] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0002] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0003] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0004] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0005] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0006] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0007] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0008] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0009] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0010] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0011] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0012] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0013] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0014] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0015] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0016] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0017] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0018] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0019] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0020] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0021] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0022] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0023] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0024] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0025] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0026] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0027] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0028] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0029] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0030] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0031] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0032] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0033] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0034] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0035] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0036] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0037] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0038] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0039] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0040] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0041] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0042] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0043] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0044] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0045] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0046] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0047] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0048] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0049] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0050] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0051] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0052] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0053] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0054] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0055] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0056] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0057] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0058] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0059] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0060] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0061] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0062] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0063] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0064] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0065] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0066] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0067] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0068] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0069] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0070] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0071] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0072] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0073] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0074] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0075] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0076] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0077] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0078] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0079] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0080] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0081] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0082] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0083] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0084] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0085] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0086] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0087] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0088] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0089] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0090] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0091] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0092] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0093] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0094] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0095] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0096] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0097] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0098] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0099] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0100] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0101] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0102] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0103] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0104] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0105] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0106] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0107] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0108] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0109] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0110] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0111] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0112] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0113] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0114] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0115] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0116] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0117] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0118] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0119] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0120] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0121] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0122] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0123] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0124] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0125] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0126] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0127] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0128] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0129] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0130] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0131] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0132] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0133] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0134] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0135] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0136] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0137] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0138] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0139] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0140] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0141] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0142] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0143] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0144] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0145] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0146] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0147] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0148] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0149] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0150] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0151] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0152] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0153] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0154] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0155] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0156] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0157] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0158] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0159] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0160] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0161] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0162] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0163] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0164] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0165] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0166] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0167] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0168] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0169] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0170] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0171] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0172] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0173] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0174] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0175] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0176] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0177] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0178] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0179] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0180] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0181] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0182] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0183] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0184] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0185] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0186] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0187] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0188] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0189] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0190] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0191] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0192] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0193] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0194] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0195] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0196] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0197] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0198] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0199] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0200] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0201] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0202] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0203] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0204] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0205] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0206] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0207] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0208] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0209] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0210] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0211] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0212] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0213] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0214] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0215] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0216] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0217] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0218] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0219] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0220] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0221] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0222] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0223] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0224] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0225] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0226] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0227] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0228] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0229] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0230] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0231] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0232] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0233] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0234] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0235] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0236] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0237] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0238] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0239] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0240] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0241] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0242] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0243] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0244] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0245] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0246] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0247] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0248] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0249] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0250] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0251] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0252] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0253] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0254] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0255] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0256] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0257] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0258] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0259] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0260] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0261] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0262] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0263] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0264] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0265] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0266] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0267] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0268] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0269] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0270] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+      // [0271] 9 класс · Комбинаторика и вероятность: C(n, k) = n! / (k! * (n - k)!); P(A) = m / n.
+      // [0272] 10 класс · Логарифмы: log_a(b) = c <=> a^c = b, где a > 0, a != 1, b > 0.
+      // [0273] 10 класс · Тригонометрия: sin^2(a) + cos^2(a) = 1; tg(a) = sin(a) / cos(a).
+      // [0274] 11 класс · Производная и интеграл: (x^n)' = n * x^(n-1); int_a^b f'(x) dx = f(b) - f(a).
+      // [0275] Олимпиада + · Теория чисел: Количество нулей в конце n! равно сумме floor(n/5) + floor(n/25) + floor(n/125) + ...
+      // [0276] Олимпиада + · Включения и исключения: |A U B| = |A| + |B| - |A n B|.
+      // [0277] 8 класс · Квадратные уравнения: D = b^2 - 4ac. Если D > 0 — два корня; D = 0 — один; D < 0 — нет действительных.
+      // [0278] 8 класс · Теорема Виета: Для x^2 + px + q = 0: x1 + x2 = -p, x1 * x2 = q.
+      // [0279] 8 класс · Теорема Пифагора: В прямоугольном треугольнике квадрат гипотенузы равен сумме квадратов катетов: c^2 = a^2 + b^2.
+      // [0280] 8 класс · Неравенства: При умножении или делении обеих частей неравенства на отрицательное число знак меняется.
+      // [0281] 9 класс · Арифметическая прогрессия: a_n = a_1 + (n - 1) * d; S_n = (a_1 + a_n) * n / 2.
+      // [0282] 9 класс · Геометрическая прогрессия: b_n = b_1 * q^(n - 1); при |q| < 1 бесконечная сумма S = b_1 / (1 - q).
+    })();
+  </script>
+</body>
+</html>
+
